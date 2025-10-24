@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trợ lí Kiểm tra, Đánh giá Học sinh</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        #main-app { width: 100%; max-width: 900px; margin: 0 auto; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); overflow: hidden; }
+        header { background-color: #007bff; color: white; padding: 20px 30px; text-align: center; }
+        header h1 { margin: 0; font-size: 1.8em; }
+        nav#main-nav { display: flex; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6; }
+        nav#main-nav button { flex-grow: 1; padding: 15px 10px; font-size: 0.95em; font-weight: bold; border: none; background-color: transparent; cursor: pointer; color: #495057; border-bottom: 3px solid transparent; transition: all 0.3s; }
+        nav#main-nav button:hover { background-color: #e9ecef; }
+        nav#main-nav button.active { color: #007bff; border-bottom-color: #007bff; }
+        nav#main-nav button:disabled { color: #adb5bd; cursor: not-allowed; background-color: #f8f9fa; }
+        .module-content { display: none; }
+        #module-ma-tran { display: block; }
+        .step { display: none; padding: 30px; animation: fadeIn 0.5s; }
+        #step1 { display: block; }
+        .step h2 { color: #007bff; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        .form-group input[type="text"], .form-group select, .form-group textarea, .form-group input[type="number"], .form-group input[type="file"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; background-color: #fff; }
+        .allocation-group { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; }
+        .allocation-group label { flex-basis: 120px; font-weight: bold; margin-bottom: 0; }
+        .allocation-group input[type="number"] { flex-grow: 1; width: 80px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
+        .button-group { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        button { padding: 12px 20px; font-size: 1em; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s, transform 0.1s; }
+        button:active { transform: scale(0.98); }
+        .btn-primary { background-color: #007bff; color: white; } .btn-primary:hover { background-color: #0056b3; }
+        .btn-secondary { background-color: #6c757d; color: white; } .btn-secondary:hover { background-color: #5a6268; }
+        .btn-excel { background-color: #217346; color: white; } .btn-excel:hover { background-color: #1a5937; }
+        .btn-copy { background-color: #007bff; color: white; } .btn-copy:hover { background-color: #0056b3; }
+        .btn-restart { background-color: #dc3545; color: white; } .btn-restart:hover { background-color: #c82333; }
+        #task-list { margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 20px; }
+        #result-matrix { background-color: #fdfdfd; border: 1px solid #eee; border-radius: 5px; padding: 0; margin-top: 20px; font-family: 'Courier New', Courier, monospace; overflow-x: auto; }
+        #matrix-table-content { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+        #matrix-table-content th, #matrix-table-content td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        #matrix-table-content th { background-color: #f9f9f9; font-family: Arial, sans-serif; font-weight: bold; }
+        #matrix-table-content td[rowspan] { font-family: Arial, sans-serif; font-weight: bold; background-color: #f9f9f9; }
+        #matrix-table-content td:nth-child(n+4), #matrix-table-content th:nth-child(n+4) { text-align: center; }
+        #result-feedback { background-color: #f9f9f9; border: 1px solid #eee; border-radius: 5px; padding: 20px; margin-top: 20px; font-family: Arial, sans-serif; line-height: 1.6; }
+        .module-padding { padding: 30px; }
+        .section-box { background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 25px; margin-bottom: 25px; }
+        #ai-prompt-container textarea { width: 100%; height: 250px; font-family: 'Courier New', Courier, monospace; font-size: 0.95em; padding: 15px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; background-color: #fdfdfd; }
+        .copy-prompt-btn { display: block; width: 100%; margin-top: 15px; padding: 15px; font-size: 1.1em; }
+        #evaluation-results { margin-top: 30px; }
+        .student-evaluation { border: 1px solid #eee; border-radius: 5px; padding: 15px; margin-bottom: 15px; background-color: #fff; }
+        .student-name { font-weight: bold; font-size: 1.1em; color: #007bff; }
+        .skill-evaluation { margin-left: 15px; margin-top: 5px; }
+        .evaluation-level-T { color: #28a745; font-weight: bold; } /* Tốt - Xanh lá */
+        .evaluation-level-H { color: #17a2b8; font-weight: bold; } /* Hoàn thành - Xanh dương */
+        .evaluation-level-C { color: #dc3545; font-weight: bold; } /* Chưa HT - Đỏ */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="main-app">
+        <header><h1>Trợ lí Tạo Ma Trận, Prompt AI & Đánh giá HS</h1></header>
+
+        <nav id="main-nav">
+            <button id="nav-ma-tran" class="active" onclick="showModule('module-ma-tran', this)">1. Tạo Ma trận</button>
+            <button id="nav-prompt-ai" onclick="showModule('module-prompt-ai', this)">2. Tạo Prompt cho AI</button>
+            <button id="nav-danh-gia" onclick="showModule('module-danh-gia', this)">3. Nhận xét, Đánh giá</button>
+        </nav>
+
+        <div id="module-ma-tran" class="module-content">
+             <div class="step" id="step1"> <h2>Bước 1: Thiết lập Thông tin Chung</h2> <div class="form-group"><label for="tieu_de">Tên bài kiểm tra</label><input type="text" id="tieu_de" value="MA TRẬN ĐỀ KIỂM TRA CUỐI HỌC KỲ 1"></div> <div class="form-group"><label for="khoi_lop">Chọn Khối lớp</label><select id="khoi_lop" onchange="updateRecommendations()"><option value="lop1">Khối 1</option><option value="lop2">Khối 2</option><option value="lop3">Khối 3</option><option value="lop4">Khối 4</option><option value="lop5" selected>Khối 5</option></select></div> <div class="form-group"><label for="chuong_trinh">Chương trình / Sách giáo khoa</label><select id="chuong_trinh"><option value="Global Success" selected>Global Success</option><option value="Family and Friends">Family and Friends</option><option value="i-Learn Smart Start">i-Learn Smart Start</option><option value="English Discovery">English Discovery</option><option value="Khac">Khác...</option></select></div> <div class="form-group"><label for="cac_units">Các Unit áp dụng (TỔNG QUÁT)</label><input type="text" id="cac_units" value="Unit 1 đến Unit 5"></div> <div class="button-group"><button class="btn-primary" onclick="goToStep(2)">Tiếp tục</button></div> </div>
+            <div class="step" id="step2"> <h2>Bước 2: Phân bổ Tỷ lệ (Tổng quan)</h2> <h3>Phân bổ Kỹ năng (%)</h3> <div class="allocation-group"><label for="skill_nghe">Nghe</label><input type="number" id="skill_nghe" value="25"><label for="skill_doc">Đọc</label><input type="number" id="skill_doc" value="25"></div> <div class="allocation-group"><label for="skill_viet">Viết</label><input type="number" id="skill_viet" value="25"><label for="skill_noi">Nói</label><input type="number" id="skill_noi" value="25"></div> <h3>Phân bổ Mức độ Nhận thức (%)</h3> <div class="allocation-group"><label for="level_1">Mức 1 (Nhận biết)</label><input type="number" id="level_1" value="40"></div> <div class="allocation-group"><label for="level_2">Mức 2 (Thông hiểu)</label><input type="number" id="level_2" value="30"></div> <div class="allocation-group"><label for="level_3">Mức 3 (Vận dụng)</label><input type="number" id="level_3" value="30"></div> <div class="button-group"><button class="btn-secondary" onclick="goToStep(1)">Quay lại</button><button class="btn-primary" onclick="goToStep(3)">Tiếp tục</button></div> </div>
+            <div class="step" id="step3"> <h2>Bước 3: Xây dựng Chi tiết Ma trận</h2> <div class="form-group"><label for="task_skill">Kỹ năng</label><select id="task_skill" onchange="updateTaskInput('matrix')"><option value="LISTENING">Nghe</option><option value="READING">Đọc</option><option value="WRITING">Viết</option><option value="SPEAKING">Nói</option></select></div> <div class="form-group"><label for="task_name">Dạng bài / Nhiệm vụ</label><div id="task-input-container"></div></div> <div class="form-group"><label for="task_units">Units</label><input type="text" id="task_units" placeholder="Ví dụ: Unit 1, Unit 1-5"></div> <div class="form-group"><label for="task_total_questions">Tổng số câu</label><input type="number" id="task_total_questions" value="4"></div> <label>Phân bổ số câu theo mức độ:</label> <div class="allocation-group"><label for="task_l1">Mức 1</label><input type="number" id="task_l1" value="2"><label for="task_l2">Mức 2</label><input type="number" id="task_l2" value="2"><label for="task_l3">Mức 3</label><input type="number" id="task_l3" value="0"></div> <button class="btn-primary" onclick="addTask()">[ + ] Thêm Dạng bài</button> <div id="task-list"><h3>Các dạng bài đã thêm:</h3><ul id="added-tasks-list"></ul></div> <div class="button-group"><button class="btn-secondary" onclick="goToStep(2)">Quay lại</button><button class="btn-primary" onclick="generateMatrix()" id="generate-btn">Hoàn tất & Tạo Ma trận</button></div> </div>
+            <div class="step" id="step4"> <h2>Bước 4: Xem kết quả ma trận</h2> <div id="result-matrix">...</div> <h3>Nhận xét & Tổng kết</h3> <div id="result-feedback"></div> <hr style="margin: 30px 0;"> <div style="text-align: center; margin-bottom: 20px;"><button class="btn-primary" onclick="startPromptGeneration()" style="padding: 15px 30px; font-size: 1.2em;">📝 Tạo Prompt cho AI</button></div> <h3>Chức năng khác</h3> <div class="button-group"><button class="btn-excel" onclick="downloadExcel()">Tải Excel</button><button class="btn-copy" onclick="copyToClipboard()">Sao chép Ma trận</button><button class="btn-secondary" onclick="goToStep(3)">Chỉnh sửa</button><button class="btn-restart" onclick="restartApp()">Làm lại (Reset)</button></div> </div>
+        </div>
+        <div id="module-prompt-ai" class="module-content module-padding">
+            <h2>2. Tạo Prompt (Câu lệnh) cho AI</h2>
+            <p>Ứng dụng đã tự động tạo một câu lệnh chi tiết dựa trên ma trận của bạn. Hãy sao chép câu lệnh này và dán vào ChatGPT (hoặc Gemini) để yêu cầu AI tạo đề thi.</p>
+            <div id="ai-prompt-container" class="section-box">
+                <label for="generated-ai-prompt"><strong>Câu lệnh gợi ý cho AI:</strong></label>
+                <textarea id="generated-ai-prompt" readonly></textarea>
+                <button class="btn-copy copy-prompt-btn" onclick="copyAIPrompt()">📋 Sao chép Câu lệnh</button>
+            </div>
+            <p><strong>Lưu ý:</strong> Chất lượng đề thi phụ thuộc vào khả năng của AI và độ chi tiết của câu lệnh.</p>
+        </div>
+        <div id="module-danh-gia" class="module-content module-padding">
+            <h2>3. Nhận xét, Đánh giá Kết quả Học tập</h2>
+            <div class="section-box">
+                <h3>Bước 1: Tải lên File Điểm (.csv)</h3>
+                <div class="form-group">
+                    <label for="score-file-input">Chọn file điểm của lớp:</label>
+                    <input type="file" id="score-file-input" accept=".csv">
+                    <small>Định dạng file CSV: Cột <strong>HoTen, Nghe, Noi, Doc, Viet, Tong</strong> (điểm thang 10). Dòng đầu là tiêu đề.</small>
+                </div>
+                <button class="btn-primary" onclick="processScoreFile()">Bước 2: Xử lý File và Nhận xét</button>
+            </div>
+            <div id="evaluation-results" class="section-box" style="display: none;">
+                <h3>Bước 3: Kết quả Nhận xét & Đánh giá</h3>
+                 <div class="button-group" style="margin-bottom: 20px;">
+                    <button class="btn-excel" onclick="downloadEvaluationExcel()">
+                        [ 📥 ] Xuất Kết quả Nhận xét (.xls)
+                    </button>
+                </div>
+                <div id="evaluation-output"></div>
+            </div>
+        </div>
+        </div>
+
+    <script>
+        // --- DỮ LIỆU CHUNG ---
+        const taskSuggestions = { LISTENING: ["Listen and choose the correct picture", "Listen and match", "Listen and tick (✓)", "Listen and number the pictures", "Listen and fill in the blanks / write the words", "Listen and choose (A, B, or C)", "Listen and tick True or False", "Listen and answer the questions", "Listen and reorder", "Listen and color", "Listen and draw lines / draw something", "Listen and check the correct information", "Listen and complete the table / form / chart", "Listen and choose the correct response"], READING: ["Read and match", "Read and tick (✓)", "Read and choose the correct answer (A, B, or C)", "Read and fill in the blanks / complete the sentences", "Read and circle / underline the correct word", "Read and tick True or False (T/F)", "Read and answer the questions", "Read and reorder sentences / paragraphs", "Read and label the pictures", "Read and color / draw", "Read and complete the table / chart / form", "Read and choose the correct title / heading", "Read and check (✓) the sentences you hear / read", "Read and write words or phrases", "Read the short story and answer comprehension questions"], WRITING: ["Copy the words / sentences", "Write the missing letters / complete the words", "Rearrange the words to make a sentence", "Write one word for each picture", "Write the correct answer / short answers", "Complete the sentences", "Write about yourself (guided writing)", "Write sentences using given words / prompts", "Write the answers about a picture / chart", "Write the story (using pictures or given sentences)", "Correct the mistakes", "Write the missing punctuation marks / capital letters"] };
+        // --- BIẾN TOÀN CỤC ---
+        let matrixData = { info: {}, allocations: {}, tasks: [] };
+        let currentStep = 1;
+        let studentData = []; // Lưu điểm và đánh giá
+        // --- KHỞI TẠO ---
+        document.addEventListener('DOMContentLoaded', () => { updateRecommendations(); updateTaskInput('matrix'); });
+        // --- CHUYỂN TAB ---
+        function showModule(moduleId, buttonElement) { document.querySelectorAll('.module-content').forEach(m => m.style.display = 'none'); document.querySelectorAll('nav#main-nav button').forEach(b => b.classList.remove('active')); document.getElementById(moduleId).style.display = 'block'; buttonElement.classList.add('active'); }
+        // --- MODULE 1: MA TRẬN (Code giữ nguyên như bản trước) ---
+        function goToStep(stepNumber) { if (stepNumber === 1 && currentStep === 4) {} else { if (currentStep === 1) saveStep1Data(); else if (currentStep === 2) saveStep2Data(); } document.querySelectorAll('#module-ma-tran .step').forEach(s => s.style.display = 'none'); document.getElementById('step' + stepNumber).style.display = 'block'; currentStep = stepNumber; }
+        function saveStep1Data() { matrixData.info = { tieu_de: document.getElementById('tieu_de').value, khoi_lop: document.getElementById('khoi_lop').options[document.getElementById('khoi_lop').selectedIndex].text, chuong_trinh: document.getElementById('chuong_trinh').value, cac_units: document.getElementById('cac_units').value }; }
+        function updateRecommendations() { let k = document.getElementById('khoi_lop').value; let s = { n: 25, d: 25, v: 25, noi: 25 }; if (k === 'lop1' || k === 'lop2') s = { n: 40, d: 10, v: 10, noi: 40 }; else if (k === 'lop3') s = { n: 40, d: 20, v: 20, noi: 20 }; else if (k === 'lop4') s = { n: 35, d: 25, v: 20, noi: 20 }; document.getElementById('skill_nghe').value = s.n; document.getElementById('skill_doc').value = s.d; document.getElementById('skill_viet').value = s.v; document.getElementById('skill_noi').value = s.noi; }
+        function saveStep2Data() { matrixData.allocations = { skills: { nghe: document.getElementById('skill_nghe').value, doc: document.getElementById('skill_doc').value, viet: document.getElementById('skill_viet').value, noi: document.getElementById('skill_noi').value }, levels: { l1: document.getElementById('level_1').value, l2: document.getElementById('level_2').value, l3: document.getElementById('level_3').value } }; }
+        function updateTaskInput(prefix) { let s = ""; let cId = ""; let sId = ""; if (prefix === 'matrix') { s = document.getElementById('task_skill').value; cId = 'task-input-container'; sId = 'task_name'; } const c = document.getElementById(cId); if (!c) return; if (s === 'LISTENING' || s === 'READING' || s === 'WRITING') { const sug = taskSuggestions[s]; let opt = sug.filter(t => t).map(t => `<option value="${t}">${t}</option>`).join(''); c.innerHTML = `<select id="${sId}">${opt}</select>`; } else { c.innerHTML = `<input type="text" id="${sId}" placeholder="Ví dụ: Interview, Describe picture">`; } }
+        function addTask() { let t = parseInt(document.getElementById('task_total_questions').value); let l1 = parseInt(document.getElementById('task_l1').value); let l2 = parseInt(document.getElementById('task_l2').value); let l3 = parseInt(document.getElementById('task_l3').value); if (l1 + l2 + l3 !== t) { alert(`Lỗi: ${l1}+${l2}+${l3} != ${t}`); return; } let task = { skill: document.getElementById('task_skill').value, name: document.getElementById('task_name').value, units: document.getElementById('task_units').value, total: t, l1: l1, l2: l2, l3: l3 }; matrixData.tasks.push(task); renderAddedTaskList(); document.getElementById('task_units').value = ''; document.getElementById('task_total_questions').value = 4; document.getElementById('task_l1').value = 2; document.getElementById('task_l2').value = 2; document.getElementById('task_l3').value = 0; document.getElementById('task_units').focus(); }
+        function renderAddedTaskList() { let l = document.getElementById('added-tasks-list'); l.innerHTML = ''; matrixData.tasks.forEach(t => { let i = document.createElement('li'); i.textContent = `[${t.skill}] ${t.name} (Units: ${t.units || 'N/A'}) - ${t.total} câu (L1: ${t.l1}, L2: ${t.l2}, L3: ${t.l3})`; l.appendChild(i); }); }
+        async function generateMatrix() { if (matrixData.tasks.length === 0) { alert("Chưa thêm dạng bài."); return; } goToStep(4); let mD = document.getElementById('result-matrix'); let fD = document.getElementById('result-feedback'); mD.innerHTML = "Đang tạo..."; fD.textContent = "..."; let res = await callFakeAIApi(matrixData); mD.innerHTML = res.matrix; fD.innerHTML = res.feedback; }
+        function downloadExcel() { let iH = `<h1>${matrixData.info.tieu_de}</h1><p>Khối: ${matrixData.info.khoi_lop}</p><p>Sách: ${matrixData.info.chuong_trinh}</p><p>Units: ${matrixData.info.cac_units}</p><br>`; let mH = document.getElementById('result-matrix').innerHTML; let fH = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset='UTF-8'><style> table { border-collapse: collapse; } th, td { border: 1px solid #ddd; padding: 8px; } th { background-color: #f2f2f2; } </style></head><body>${iH}${mH}</body></html>`; let l = document.createElement('a'); l.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(fH); l.download = 'MaTran.xls'; document.body.appendChild(l); l.click(); document.body.removeChild(l); }
+        function copyToClipboard() { try { const b = new Blob([document.getElementById('result-matrix').innerHTML], { type: 'text/html' }); navigator.clipboard.write([new ClipboardItem({ 'text/html': b })]).then(() => alert('Đã sao chép Ma trận (HTML)!'), () => copyAsTextFallback()); } catch (e) { copyAsTextFallback(); } }
+        function copyAsTextFallback() { const t = document.getElementById('result-matrix').innerText; const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('Đã sao chép Ma trận (Text)!'); }
+        function restartApp() { if (confirm("Làm lại?")) { matrixData = { info: {}, allocations: {}, tasks: [] }; document.getElementById('added-tasks-list').innerHTML = ''; document.getElementById('tieu_de').value = 'MA TRẬN ĐỀ KIỂM TRA CUỐI HỌC KỲ 1'; document.getElementById('khoi_lop').value = 'lop5'; document.getElementById('chuong_trinh').value = 'Global Success'; document.getElementById('cac_units').value = 'Unit 1 đến Unit 5'; updateRecommendations(); document.getElementById('level_1').value = '40'; document.getElementById('level_2').value = '30'; document.getElementById('level_3').value = '30'; document.getElementById('task_skill').value = 'LISTENING'; updateTaskInput('matrix'); document.getElementById('task_units').value = ''; document.getElementById('task_total_questions').value = 4; document.getElementById('task_l1').value = 2; document.getElementById('task_l2').value = 2; document.getElementById('task_l3').value = 0; document.getElementById('result-matrix').innerHTML = '...'; document.getElementById('result-feedback').textContent = ''; goToStep(1); } }
+        async function callFakeAIApi(data) { await new Promise(r => setTimeout(r, 500)); const sT = data.tasks.sort((a, b) => { const o = { L: 1, R: 2, W: 3, S: 4 }; return (o[a.skill[0]] || 99) - (o[b.skill[0]] || 99); }); let tH = ""; let tot = { c: 0, l1: 0, l2: 0, l3: 0 }; let cS = ""; let tQ = sT.reduce((a, t) => a + t.total, 0); let pPQ = tQ > 0 ? (10 / tQ) : 0; let sP = {}; sT.forEach(t => { let tP = (t.total * pPQ); if (!sP[t.skill]) sP[t.skill] = 0; sP[t.skill] += tP; }); sT.forEach(t => { let tP = (t.total * pPQ); let sD = ""; if (t.skill !== cS) { cS = t.skill; let sN = cS.toLowerCase(); let sPct = data.allocations.skills[sN] || 0; let sTotP = sP[cS] || 0; let rS = sT.filter(t2 => t2.skill === cS).length; sD = `<td rowspan="${rS}"><strong>${t.skill} (${sTotP.toFixed(1)}đ - ${sPct}%)</strong></td>`; } tH += `<tr>${sD}<td>${t.name}</td><td>${t.units || 'N/A'}</td><td>${t.total}</td><td>${tP.toFixed(2)}</td><td>${t.l1}</td><td>${t.l2}</td><td>${t.l3}</td></tr>`; tot.c += t.total; tot.l1 += t.l1; tot.l2 += t.l2; tot.l3 += t.l3; }); let l1p = tQ > 0 ? (tot.l1 / tQ * 100).toFixed(1) : 0; let l2p = tQ > 0 ? (tot.l2 / tQ * 100).toFixed(1) : 0; let l3p = tQ > 0 ? (tot.l3 / tQ * 100).toFixed(1) : 0; const mtx = `<table id="matrix-table-content"><thead><tr><th>Kỹ năng</th><th>Dạng bài</th><th>Units</th><th>Số câu</th><th>Điểm</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th></tr></thead><tbody>${(tH || '<tr><td colspan="8">...</td></tr>')}</tbody><tfoot><tr style="background:#f2f2f2;font-weight:bold;"><td colspan="3">TỔNG</td><td>${tot.c}</td><td>10.0</td><td>${tot.l1}</td><td>${tot.l2}</td><td>${tot.l3}</td></tr><tr style="background:#f2f2f2;font-weight:bold;"><td colspan="5">TỶ LỆ MỨC (Mục tiêu: ${data.allocations.levels.l1}%-${data.allocations.levels.l2}%-${data.allocations.levels.l3}%)</td><td>(${l1p}%)</td><td>(${l2p}%)</td><td>(${l3p}%)</td></tr></tfoot></table>`; const fb = `- Phân bổ Kỹ năng: OK.<br>- Phân bổ Mức độ: Thực tế (${l1p}%-${l2p}%-${l3p}%) vs Mục tiêu (${data.allocations.levels.l1}%-${data.allocations.levels.l2}%-${data.allocations.levels.l3}%).<br>- Nội dung: OK.`; return { matrix: mtx, feedback: fb }; }
+
+        // --- MODULE 2: TẠO PROMPT (Code giữ nguyên như bản trước) ---
+        function startPromptGeneration() { if (matrixData.tasks.length === 0) { alert("Chưa tạo ma trận."); return; } showModule('module-prompt-ai', document.getElementById('nav-prompt-ai')); generateAIPrompt(); }
+        function generateAIPrompt() { const pTA = document.getElementById('generated-ai-prompt'); pTA.value = "Đang tạo..."; let p = `**YÊU CẦU TẠO ĐỀ KIỂM TRA TIẾNG ANH TIỂU HỌC**\n\nBạn là chuyên gia ra đề TA Tiểu học theo CT mới VN. Hãy tạo đề dựa trên thông tin và ma trận sau:\n\n**A. THÔNG TIN CHUNG:**\n- **Tên:** ${matrixData.info.tieu_de}\n- **Khối:** ${matrixData.info.khoi_lop}\n- **Sách:** ${matrixData.info.chuong_trinh}\n- **Units:** ${matrixData.info.cac_units}\n- **Điểm:** 10\n- **Tuân thủ:** Thông tư 27/2020/TT-BGDĐT, Quyết định 1479/QĐ-BGDĐT.\n\n**B. YÊU CẦU CHI TIẾT TỪNG PHẦN:**\n\n`; const sT = matrixData.tasks.sort((a, b) => { const o = { L: 1, R: 2, W: 3, S: 4 }; return (o[a.skill[0]] || 99) - (o[b.skill[0]] || 99); }); let cS = ""; let pC = 1; sT.forEach(t => { if (t.skill !== cS) { cS = t.skill; let pR = ['I', 'II', 'III', 'IV'][pC - 1] || pC; p += `**PART ${pR}: ${t.skill.toUpperCase()}** (${matrixData.allocations.skills[cS.toLowerCase()]}% điểm)\n`; pC++; } let lD = []; if (t.l1 > 0) lD.push(`${t.l1} câu Mức 1`); if (t.l2 > 0) lD.push(`${t.l2} câu Mức 2`); if (t.l3 > 0) lD.push(`${t.l3} câu Mức 3`); p += `* **Nhiệm vụ:** Tạo ${t.total} câu dạng "${t.name}".\n`; p += `    - **Phân bổ:** ${lD.join(', ')}.\n`; if (t.units) p += `    - **Nội dung:** Bám sát Unit(s) ${t.units} (trong ${matrixData.info.cac_units}).\n`; else p += `    - **Nội dung:** Bám sát (${matrixData.info.cac_units}).\n`; p += `    - **Yêu cầu thêm:** Bao gồm 1 câu ví dụ (Example: 0. ____).\n\n`; }); p += `**C. HƯỚNG DẪN CHUNG:**\n- **Ngôn ngữ:** Phù hợp ${matrixData.info.khoi_lop}, sách "${matrixData.info.chuong_trinh}".\n- **Độ khó:** Đúng Mức độ (1, 2, 3).\n- **Rõ ràng:** Câu hỏi, hướng dẫn dễ hiểu.\n- **Định dạng:** 4 phần rõ ràng. Có thể kèm Answer Key.\n- **Ví dụ:** Luôn có câu 0 cho mỗi dạng bài.\n\nCảm ơn!`; pTA.value = p; }
+        function copyAIPrompt() { const pTA = document.getElementById('generated-ai-prompt'); pTA.select(); pTA.setSelectionRange(0, 99999); try { navigator.clipboard.writeText(pTA.value).then(() => alert("Đã sao chép!"), () => { document.execCommand('copy'); alert("Đã sao chép (fallback)!"); }); } catch (err) { try { document.execCommand('copy'); alert("Đã sao chép (fallback)!"); } catch (copyErr){ alert("Lỗi sao chép."); } } }
+
+        // --- MODULE 3: ĐÁNH GIÁ, NHẬN XÉT (Code mới đã tích hợp ở đây) ---
+        function processScoreFile() {
+            const fileInput = document.getElementById('score-file-input');
+            const file = fileInput.files[0];
+            const resultsContainer = document.getElementById('evaluation-output');
+            const resultsSection = document.getElementById('evaluation-results');
+            resultsContainer.innerHTML = ''; resultsSection.style.display = 'none'; studentData = [];
+            if (!file) { alert("Vui lòng chọn file CSV."); return; }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const csvData = event.target.result; const lines = csvData.split(/\r\n|\n/);
+                if (lines.length < 2) { alert("File CSV trống/không hợp lệ."); return; }
+                const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                const required = ['hoten', 'nghe', 'noi', 'doc', 'viet', 'tong'];
+                const missing = required.filter(h => !headers.includes(h));
+                if (missing.length > 0) { alert(`Thiếu cột: ${missing.join(', ')}.\nDùng tên: hoten, nghe, noi, doc, viet, tong.`); return; }
+                const idx = { hoTen: headers.indexOf('hoten'), nghe: headers.indexOf('nghe'), noi: headers.indexOf('noi'), doc: headers.indexOf('doc'), viet: headers.indexOf('viet'), tong: headers.indexOf('tong') };
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim(); if (!line) continue; const values = line.split(',');
+                    if (values.length !== headers.length) { console.warn(`Dòng ${i+1}: Sai số cột. Bỏ qua.`); continue; }
+                    const scores = { nghe: parseFloat(values[idx.nghe]), noi: parseFloat(values[idx.noi]), doc: parseFloat(values[idx.doc]), viet: parseFloat(values[idx.viet]), tong: parseFloat(values[idx.tong]) };
+                    let invalid = false;
+                    for (const k in scores) { if (isNaN(scores[k]) || scores[k] < 0 || scores[k] > 10) { console.warn(`Dòng ${i+1}: Điểm lỗi (${k}=${values[idx[k]]}). Bỏ qua.`); invalid = true; break; } }
+                    if (invalid) continue;
+                    studentData.push({ hoTen: values[idx.hoTen].trim(), scores: scores, evaluation: {}, remark: "" });
+                }
+                if (studentData.length === 0) { alert("Không xử lý được HS nào. Kiểm tra file."); return; }
+                generateEvaluations();
+            };
+            reader.onerror = () => alert("Không đọc được file."); reader.readAsText(file);
+        }
+        function generateEvaluations() { studentData.forEach(s => { s.evaluation.nghe = getEvaluationLevel(s.scores.nghe); s.evaluation.noi = getEvaluationLevel(s.scores.noi); s.evaluation.doc = getEvaluationLevel(s.scores.doc); s.evaluation.viet = getEvaluationLevel(s.scores.viet); s.evaluation.tong = getEvaluationLevel(s.scores.tong); s.remark = generateRemark(s.evaluation, s.scores); }); displayEvaluations(); }
+        function getEvaluationLevel(score) { const th = { T: 8.5, H: 5.0 }; const lv = { T: { code: 'T', text: 'Hoàn thành tốt' }, H: { code: 'H', text: 'Hoàn thành' }, C: { code: 'C', text: 'Chưa hoàn thành' } }; if (score >= th.T) return lv.T; if (score >= th.H) return lv.H; return lv.C; }
+        function generateRemark(ev, sc) { let str = []; let weak = []; const map = { nghe: 'Nghe', noi: 'Nói', doc: 'Đọc', viet: 'Viết' }; for (const sk in map) { if (ev[sk].code === 'T') str.push(map[sk]); else if (ev[sk].code === 'C') weak.push(map[sk]); } let r = ""; if (ev.tong.code === 'T') r = "Em có năng lực tốt môn Tiếng Anh. "; else if (ev.tong.code === 'H') r = "Em có cố gắng học tập môn Tiếng Anh. "; else r = "Em cần cố gắng hơn môn Tiếng Anh. "; if (str.length > 0) r += `Em làm tốt kỹ năng ${str.join(', ')}. `; if (weak.length > 0) r += `Cần rèn luyện thêm kỹ năng ${weak.join(', ')}. `; else if (ev.tong.code !== 'T') r += "Hãy tiếp tục phát huy nhé! "; if (ev.tong.code === 'C') r += "Cô tin em sẽ tiến bộ."; else if (ev.tong.code === 'H' && weak.length === 0) r += "Em có thể đạt kết quả tốt hơn!"; else r += "Hãy giữ vững phong độ!"; return r.trim(); }
+        function displayEvaluations() { const oC = document.getElementById('evaluation-output'); let h = `<h4>Kết quả đánh giá (${studentData.length} HS):</h4>`; studentData.forEach(s => { h += `<div class="student-evaluation"><div class="student-name">${s.hoTen}</div><div style="margin: 8px 0;"><strong>Mức độ HT:</strong> <span class="skill-evaluation">Nghe:<b class="evaluation-level-${s.evaluation.nghe.code}">${s.evaluation.nghe.code}</b></span> | <span class="skill-evaluation">Nói:<b class="evaluation-level-${s.evaluation.noi.code}">${s.evaluation.noi.code}</b></span> | <span class="skill-evaluation">Đọc:<b class="evaluation-level-${s.evaluation.doc.code}">${s.evaluation.doc.code}</b></span> | <span class="skill-evaluation">Viết:<b class="evaluation-level-${s.evaluation.viet.code}">${s.evaluation.viet.code}</b></span> || <span class="skill-evaluation"><strong>Tổng:</strong><b class="evaluation-level-${s.evaluation.tong.code}">${s.evaluation.tong.code}</b></span> (${s.scores.tong}đ)</div><div><strong>Nhận xét:</strong> ${s.remark}</div></div>`; }); oC.innerHTML = h; document.getElementById('evaluation-results').style.display = 'block'; }
+        function downloadEvaluationExcel() {
+            if (studentData.length === 0) { alert("Chưa có dữ liệu đánh giá."); return; }
+            let tableHtml = `<table border="1"><thead><tr><th>Họ tên</th><th>Điểm Nghe</th><th>Mức Nghe</th><th>Điểm Nói</th><th>Mức Nói</th><th>Điểm Đọc</th><th>Mức Đọc</th><th>Điểm Viết</th><th>Mức Viết</th><th>Điểm Tổng</th><th>Mức Tổng</th><th>Nhận xét</th></tr></thead><tbody>`;
+            studentData.forEach(s => { tableHtml += `<tr><td>${s.hoTen}</td><td>${s.scores.nghe}</td><td>${s.evaluation.nghe.code}</td><td>${s.scores.noi}</td><td>${s.evaluation.noi.code}</td><td>${s.scores.doc}</td><td>${s.evaluation.doc.code}</td><td>${s.scores.viet}</td><td>${s.evaluation.viet.code}</td><td>${s.scores.tong}</td><td>${s.evaluation.tong.code}</td><td>${s.remark}</td></tr>`; });
+            tableHtml += `</tbody></table>`;
+            let fullHtmlContent = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset='UTF-8'><style> table, th, td { border: 1px solid black; border-collapse: collapse; padding: 5px; } th { background-color: #f2f2f2; font-weight: bold; } </style></head><body>${tableHtml}</body></html>`;
+            let link = document.createElement('a');
+            link.href = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(fullHtmlContent);
+            link.download = 'KetQuaDanhGia.xls';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+    </script>
+</body>
+</html>
